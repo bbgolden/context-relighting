@@ -1,0 +1,6 @@
+# model weights
+*.onnx
+*.net
+
+# model onboarding test output
+src/tests/fixtures/*.npy

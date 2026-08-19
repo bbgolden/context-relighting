@@ -1,0 +1,15 @@
+[project]
+name = "context-relighting"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "numba>=0.67.0",
+    "onnx>=1.22.0",
+    "onnxruntime>=1.29.0",
+    "opencv-python>=5.0.0.93",
+    "scipy>=1.18.0",
+    "tensorflow>=2.21.0",
+    "tf2onnx>=1.17.0",
+]
