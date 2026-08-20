@@ -1,8 +1,11 @@
 ## Files and key directories
-- `src/models`
-- `src/scripts`
-- `src/tests`
-- `src/vendor` contains third-party code and provenance
+- `img/` contains input and output images locally
+- `src/`
+    - `src/blobify.py` is the blobifying script using vendored code
+- `src/models/`
+- `src/scripts/`
+- `src/tests/`
+- `src/vendor/` contains third-party code and provenance
     - `src/vendor/DanbooRegion/segment.py` is the original blobifying script
 
 ## Citations

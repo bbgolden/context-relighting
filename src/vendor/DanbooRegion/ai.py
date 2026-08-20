@@ -1,21 +1,7 @@
-from vendor.DanbooRegion.model import *
 import numpy as np
-import keras.backend as K
-from keras.models import load_model
-
-
-def build_repeat_mulsep(x, m, i):
-    a = m[:, :, 0]
-    b = m[:, :, 1]
-    c = m[:, :, 2]
-    d = m[:, :, 3]
-    e = m[:, :, 4]
-    y = x
-    for _ in range(i):
-        p = tf.pad(y, [[1, 1], [1, 1], [0, 0]], 'SYMMETRIC')
-        y = p[:-2, 1:-1, :] * a + p[1:-1, :-2, :] * b + y * c + p[1:-1, 2:, :] * d + p[2:, 1:-1, :] * e
-    return y
-
+import onnxruntime as ort
+from vendor.DanbooRegion.model import *
+from pathlib import Path
 
 def np_expand_image(x):
     p = np.pad(x, ((1, 1), (1, 1), (0, 0)), 'symmetric')
@@ -38,41 +24,21 @@ def build_sketch_sparse(x):
     weight /= np.sum(weight, axis=2, keepdims=True)
     return weight
 
+current_dir = Path(__file__).resolve().parent
+models_dir = current_dir / ".." / ".." / "models"
 
-def go_refine_sparse(x, sparse_matrix):
-    return session.run(tf_sparse_op_H, feed_dict={ipsp3: x[:, :, None], ipsp9: sparse_matrix})[:, :, 0]
-
-
-session = tf.Session()
-K.set_session(session)
-
-ip3 = tf.placeholder(dtype=tf.float32, shape=(None, None, None, 3))
-
-vector = make_diff_net()
-vector_op = 1.0 - vector(ip3 / 255.0)
-
-ipsp9 = tf.placeholder(dtype=tf.float32, shape=(None, None, 5, 1))
-ipsp3 = tf.placeholder(dtype=tf.float32, shape=(None, None, 1))
-tf_sparse_op_H = build_repeat_mulsep(ipsp3, ipsp9, 256)
-
-srcnn = load_model('srcnn.net')
-pads = 7
-srcnn_op = srcnn(tf.pad(ip3 / 255.0, [[0, 0], [pads, pads], [pads, pads], [0, 0]], 'REFLECT'))[:, pads * 2:-pads * 2, pads * 2:-pads * 2, :][:, 1:-1, 1:-1, :] * 255.0
-
-session.run(tf.global_variables_initializer())
-
-print('begin load')
-vector.load_weights('DanbooRegion2020UNet.net')
-srcnn.load_weights('srcnn.net')
-
+_vector_session = ort.InferenceSession(models_dir / "DanbooRegion2020.onnx")
+_srcnn_session = ort.InferenceSession(models_dir / "srcnn.onnx")
 
 def go_vector(x):
-    return session.run(vector_op, feed_dict={
-        ip3: x[None, :, :, :]
-    })[0]
-
+    inp = (x[None, :, :, :] / 255.0).astype(np.float32)
+    out = _vector_session.run(None, {_vector_session.get_inputs()[0].name: inp})[0]
+    return 1.0 - out[0]
 
 def go_srcnn(x):
-    return session.run(srcnn_op, feed_dict={
-        ip3: x[None, :, :, :]
-    })[0]
+    pads = 7
+    inp = (x / 255.0).astype(np.float32)
+    inp = np.pad(inp, ((pads, pads), (pads, pads), (0, 0)), mode='reflect')
+    out = _srcnn_session.run(None, {_srcnn_session.get_inputs()[0].name: inp[None, :, :, :]})[0][0]
+    out = out[pads * 2:-pads * 2, pads * 2:-pads * 2, :][1:-1, 1:-1, :]
+    return out * 255.0

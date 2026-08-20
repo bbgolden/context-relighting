@@ -1,6 +1,13 @@
+# general
+__pycache__/
+
 # model weights
 *.onnx
 *.net
 
 # model onboarding test output
 src/tests/fixtures/*.npy
+
+# image outputs
+img/*
+!img/README.md
