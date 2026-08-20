@@ -23,10 +23,7 @@ if(__name__ == "__main__"):
     onnx.checker.check_model(model)  # raises an exception if malformed
     print("valid ONNX graph")
 
-    # display input shape
-    for d in model.graph.input[0].type.tensor_type.shape.dim:
-        print(d.dim_value, d.dim_param)
-
+    print("dim shape 0 means a dynamic shape")
     for inp in model.graph.input:
         print("input:", inp.name, [d.dim_value for d in inp.type.tensor_type.shape.dim])
     for out in model.graph.output:

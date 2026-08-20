@@ -8,12 +8,17 @@
 - **Vendored by:** Taj Bhattacharjee
 
 ### What was copied
-- `code/ai.py` MODIFIED to allow `ONNX` format inference sessions
-- `code/model.py` MODIFIED to remove deprecated imports
+- `code/ai.py` 
+    - MODIFIED to allow `ONNX` format inference sessions
+    - MODIFIED to remove dead functions
+- `code/model.py` 
+    - MODIFIED to remove deprecated imports
 - `code/segment.py`
 - `code/tricks.py`
-- `code/DanbooRegion2020UNet.net` MODIFIED to `ONNX` format
-- `code/srcnn.net` MODIFIED to `ONNX` format
+- `code/DanbooRegion2020UNet.net` 
+    - MODIFIED to `ONNX` format
+- `code/srcnn.net` 
+    - MODIFIED to `ONNX` format
 
 ### License / usage restrictions
 DanbooRegion's model and data are **not licensed for commercial use**.

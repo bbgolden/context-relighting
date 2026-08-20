@@ -27,6 +27,8 @@ if __name__ == "__main__":
         custom_objects={"Model": tf.keras.Model})
     model.load_weights(str(keras_weights_path))
 
+    # reconstruct model's with dynamic input/output shapes
+    # this is necessary because of old forced graph from Keras training
     dynamic_input = tf.keras.Input(shape=(None, None, 3), name="model_in")
     dynamic_output = model(dynamic_input)
     dynamic_model = tf.keras.Model(inputs=dynamic_input, outputs=dynamic_output)
@@ -34,5 +36,4 @@ if __name__ == "__main__":
     model_proto, _ = tf2onnx.convert.from_keras(
         dynamic_model,
         opset=13,
-        output_path=onnx_target_dir / f"{keras_weights_path.stem}.onnx",
-)
+        output_path=onnx_target_dir / f"{keras_weights_path.stem}.onnx")
