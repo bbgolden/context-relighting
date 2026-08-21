@@ -14,6 +14,7 @@
 - `code/model.py` 
     - MODIFIED to remove deprecated imports
 - `code/segment.py`
+    - MODIFIED to accomodate merging appropriate regions into blobs
 - `code/tricks.py`
 - `code/DanbooRegion2020UNet.net` 
     - MODIFIED to `ONNX` format
